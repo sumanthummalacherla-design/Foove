@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useDishCatalog } from "../../features/swipe/data/DishCatalogProvider";
 import { getRestaurantSlug } from "../../features/swipe/data/restaurantCatalog";
 import { fetchAccountFoodData, patchAccountFoodData } from "../../features/user/data/clientFoodData";
+import LocalClock from "../LocalClock";
 
 export default function SavedDishesPage() {
   const { dishes } = useDishCatalog();
@@ -30,7 +31,7 @@ export default function SavedDishesPage() {
   return (
     <main className="min-h-screen bg-white px-5 pb-10 pt-2 text-gray-900">
       <div className="mx-auto w-full max-w-[353px]">
-        <div className="flex h-5 items-center text-[11px]">9:41</div>
+        <div className="flex h-5 items-center text-[11px]"><LocalClock /></div>
         <Link href="/profile" aria-label="Back to profile" className="mt-1 block text-2xl leading-none">&larr;</Link>
 
         <p className="ml-7 mt-2 text-sm text-gray-500">Saved Dishes</p>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LocalClock from "../LocalClock";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -34,7 +35,7 @@ export default function AIFoodAssistantPage() {
   return (
     <main className="min-h-screen bg-white px-5 pb-10 pt-4 text-gray-900">
       <div className="mx-auto w-full max-w-[353px]">
-        <div className="flex h-5 items-center text-xs">9:41</div>
+        <div className="flex h-5 items-center text-xs"><LocalClock /></div>
         <Link href="/home" aria-label="Go back" className="mt-2 block text-2xl leading-none">&larr;</Link>
 
         <div className="mt-7 flex flex-col items-center text-center">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ProfileAccount from "./profile-account";
+import LocalClock from "../LocalClock";
 const accountLinks = [
   { label: "My Orders", href: "/orders" },
   { label: "Saved Dishes", href: "/saved" },
@@ -19,7 +20,7 @@ export default function ProfilePage() {
 
         {/* Status bar */}
         <div className="flex h-4 items-center text-[11px]">
-          9:41
+          <LocalClock />
         </div>
 
         {/* Back arrow */}

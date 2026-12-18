@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LocalClock from "../LocalClock";
 export default function TrackOrderPage() {
   const orderStages = [
     "Placed",
@@ -14,7 +15,7 @@ export default function TrackOrderPage() {
 
         {/* Status bar */}
         <div className="flex h-5 items-center text-[11px]">
-          9:41
+          <LocalClock />
         </div>
 
         {/* Back arrow */}

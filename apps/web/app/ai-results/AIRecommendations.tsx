@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useDishCatalog } from "../../features/swipe/data/DishCatalogProvider";
+import LocalClock from "../LocalClock";
 
 type RecommendationResult = {
   mode: "openai" | "local";
@@ -61,7 +62,7 @@ export default function AIRecommendations({ craving }: { craving: string }) {
   return (
     <main className="min-h-screen bg-[#fffaf7] px-5 pb-10 pt-4 text-gray-900">
       <div className="mx-auto w-full max-w-[420px]">
-        <div className="flex h-5 items-center text-xs">9:41</div>
+        <div className="flex h-5 items-center text-xs"><LocalClock /></div>
         <Link href="/ai-assistant" aria-label="Back to AI Food Assistant" className="mt-2 block text-2xl leading-none">&larr;</Link>
 
         <header className="mt-6 rounded-3xl bg-gradient-to-br from-purple-800 via-purple-700 to-orange-500 p-5 text-white shadow-lg">

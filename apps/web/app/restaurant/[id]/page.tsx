@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRestaurantBySlug } from "../../../features/swipe/data/restaurantCatalog";
 import { getDishes } from "../../../features/swipe/data/dishCatalog";
+import LocalClock from "../../LocalClock";
 
 type RestaurantMenuPageProps = {
   params: Promise<{ id: string }>;
@@ -18,7 +19,7 @@ export default async function RestaurantMenuPage({ params }: RestaurantMenuPageP
   return (
     <main className="min-h-screen bg-[#fffaf7] px-4 pb-10 pt-3 text-gray-900">
       <div className="mx-auto w-full max-w-[420px]">
-        <div className="flex h-4 items-center text-[11px]">9:41</div>
+        <div className="flex h-4 items-center text-[11px]"><LocalClock /></div>
         <Link href="/home" aria-label="Back to dishes" className="mt-1 block text-2xl leading-none">&larr;</Link>
 
         <header className="mt-4 overflow-hidden rounded-2xl bg-white shadow-sm">

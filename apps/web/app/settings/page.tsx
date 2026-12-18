@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LocalClock from "../LocalClock";
 
 const accountSettings = [
   { label: "Privacy & Security", href: "/settings/privacy" },
@@ -40,7 +41,7 @@ export default function SettingsPage() {
   return (
     <main className="min-h-screen bg-white px-5 pt-3 text-gray-900">
       <div className="mx-auto w-full max-w-[353px]">
-        <div className="flex h-4 items-center text-[11px]">9:41</div>
+        <div className="flex h-4 items-center text-[11px]"><LocalClock /></div>
         <Link href="/profile" aria-label="Go back" className="mt-1 block text-2xl leading-none">&larr;</Link>
         <h1 className="ml-7 mt-2 text-sm text-gray-500">Settings</h1>
 

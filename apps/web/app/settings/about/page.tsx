@@ -1,10 +1,11 @@
 import Link from "next/link";
+import LocalClock from "../../LocalClock";
 
 export default function AboutFoovePage() {
   return (
     <main className="min-h-screen bg-white px-5 pt-3 text-gray-900">
       <div className="mx-auto w-full max-w-[353px]">
-        <div className="flex h-4 items-center text-[11px]">9:41</div>
+        <div className="flex h-4 items-center text-[11px]"><LocalClock /></div>
 
         <Link
           href="/settings"
