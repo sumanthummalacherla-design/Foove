@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { authClient } from "../../lib/auth-client";
 
 export default function LoginForm({ next }: { next: string }) {
@@ -34,7 +35,7 @@ export default function LoginForm({ next }: { next: string }) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#fffaf7] px-5 py-10 text-gray-900">
       <section className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-lg shadow-orange-100">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-600">Foove</p>
+        <Image src="/foove-text-logo.png" alt="Foove — Swipe. Discover. Eat." width={980} height={390} priority className="mx-auto mb-4 h-auto w-44" />
         <h1 className="mt-2 text-2xl font-bold">{mode === "signup" ? "Create your account" : "Welcome back"}</h1>
         <p className="mt-2 text-sm text-gray-600">{mode === "signup" ? "Register to save your food preferences and favorite dishes." : "Sign in to continue discovering food you’ll love."}</p>
         {mode === "signup" && (

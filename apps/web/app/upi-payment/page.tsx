@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { getDishes } from "../../features/swipe/data/dishCatalog";
 import { getRestaurantOffers } from "../../features/swipe/data/RestaurantOffers";
+import PlaceOrderButton from "../../features/orders/PlaceOrderButton";
 
 type UpiPaymentPageProps = {
-  searchParams: Promise<{ dishId?: string; offerId?: string; quantity?: string }>;
+  searchParams: Promise<{ dishId?: string; offerId?: string; quantity?: string; addressId?: string }>;
 };
 
 export default async function UpiPaymentPage({ searchParams }: UpiPaymentPageProps) {
-  const { dishId, offerId, quantity: requestedQuantity } = await searchParams;
+  const { dishId, offerId, quantity: requestedQuantity, addressId } = await searchParams;
   const dishes = await getDishes();
   const selectedDish = dishes.find((dish) => dish.id === Number(dishId)) ?? dishes[0];
   if (!selectedDish) return <main className="p-8 text-center">Menu unavailable.</main>;
@@ -18,8 +19,7 @@ export default async function UpiPaymentPage({ searchParams }: UpiPaymentPagePro
     ? Math.min(parsedQuantity, 99)
     : 1;
   const total = selectedOffer.price * quantity + 30;
-  const orderQuery = `dishId=${selectedDish.id}&offerId=${selectedOffer.id}&quantity=${quantity}`;
-
+  const orderQuery = `dishId=${selectedDish.id}&offerId=${selectedOffer.id}&quantity=${quantity}&addressId=${encodeURIComponent(addressId ?? "")}`;
   return (
     <main className="min-h-screen bg-white px-5 py-8 text-gray-900">
       <div className="mx-auto w-full max-w-[353px]">
@@ -51,12 +51,7 @@ export default async function UpiPaymentPage({ searchParams }: UpiPaymentPagePro
           <p className="mt-3 text-xs text-gray-500">Demo UPI ID: foove-demo@upi</p>
         </section>
 
-        <Link
-          href={`/order-confirmation?${orderQuery}&paymentMethod=upi`}
-          className="mt-6 flex h-12 w-full items-center justify-center rounded-xl bg-[#FF6333] text-sm font-semibold text-white shadow-md"
-        >
-          Simulate Successful Payment
-        </Link>
+        <PlaceOrderButton dishId={selectedDish.id} offerId={selectedOffer.id} quantity={quantity} paymentMethod="upi" deliveryAddressId={addressId ?? ""} label="Simulate Successful Payment" />
         <p className="mt-3 text-center text-xs text-gray-500">Continue to your sample order confirmation.</p>
       </div>
     </main>
