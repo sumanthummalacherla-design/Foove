@@ -109,9 +109,9 @@ export default function CheckoutPage({ searchParams }: CheckoutPageProps) {
         </section>
 
         {paymentMethod === "upi" ? (
-          <button type="button" disabled={!selectedAddressId || addressLoading} onClick={() => router.push(`/upi-payment?${orderQuery}&addressId=${encodeURIComponent(selectedAddressId)}`)} className="mt-7 flex h-12 w-full items-center justify-center rounded-xl bg-[#FF6333] text-sm font-semibold text-white shadow-md disabled:opacity-50">Continue to UPI · ?{total}</button>
+          <button type="button" disabled={!selectedAddressId || addressLoading} onClick={() => router.push(`/upi-payment?${orderQuery}&addressId=${encodeURIComponent(selectedAddressId)}`)} className="mt-7 flex h-12 w-full items-center justify-center rounded-xl bg-[#FF6333] text-sm font-semibold text-white shadow-md disabled:opacity-50">Continue to UPI · ₹{total}</button>
         ) : (
-          <PlaceOrderButton dishId={selectedDish.id} offerId={selectedOffer.id} quantity={quantity} paymentMethod="cod" deliveryAddressId={selectedAddressId} label={`Place Demo Order · ?${total}`} />
+          <PlaceOrderButton dishId={selectedDish.id} offerId={selectedOffer.id} quantity={quantity} paymentMethod="cod" deliveryAddressId={selectedAddressId} label={`Place Demo Order · ₹${total}`} />
         )}
       </div>
     </main>
