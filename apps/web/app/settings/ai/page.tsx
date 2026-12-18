@@ -30,7 +30,7 @@ export default function AISettingsPage() {
       <section className="rounded-2xl bg-purple-50 p-4">
         <h2 className="text-sm font-semibold text-purple-900">Model boundaries</h2>
         <p className="mt-2 text-sm leading-6 text-purple-900/80">
-          Recommendations are limited to dishes Foove already knows about. Prices, ratings, delivery estimates, and restaurant details come from sample app data.
+          Recommendations use the Foove menu stored in MongoDB. Prices, ratings, delivery estimates, and restaurant details are sample menu information.
         </p>
       </section>
 

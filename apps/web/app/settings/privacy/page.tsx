@@ -20,7 +20,7 @@ export default function PrivacySettingsPage() {
       <section className="rounded-2xl bg-orange-50 p-4">
         <h2 className="text-sm font-semibold text-orange-900">Demo account</h2>
         <p className="mt-2 text-sm leading-6 text-gray-700">
-          This sample app has no sign-in or secure account vault. Avoid entering passwords, payment details, or other sensitive information into food searches.
+          Your account uses email and password sign-in. Foove stores your preferences, saved dishes, and rejected dishes in your account&apos;s MongoDB record. Avoid entering passwords or payment details into food searches.
         </p>
       </section>
     </SettingsSubpage>
