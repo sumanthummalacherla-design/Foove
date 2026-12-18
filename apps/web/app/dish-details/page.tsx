@@ -3,19 +3,21 @@
 import Link from "next/link";
 import { use, useState } from "react";
 import { useRouter } from "next/navigation";
-import { dishes } from "../../features/swipe/data/Dishes";
+import { useDishCatalog } from "../../features/swipe/data/DishCatalogProvider";
 import { getRestaurantOffers } from "../../features/swipe/data/RestaurantOffers";
 import { getDishIngredients } from "../../features/swipe/data/recommendations";
 
 type DishDetailsPageProps = { searchParams: Promise<{ id?: string }> };
 
 export default function DishDetailsPage({ searchParams }: DishDetailsPageProps) {
+  const { dishes, loaded } = useDishCatalog();
   const router = useRouter();
   const { id } = use(searchParams);
   const selectedDish = dishes.find((dish) => dish.id === Number(id)) ?? dishes[0];
-  const ingredients = getDishIngredients(selectedDish.id);
-  const offers = getRestaurantOffers(selectedDish);
   const [selectedOfferId, setSelectedOfferId] = useState<string | null>(null);
+  if (!loaded || !selectedDish) return <main className="p-8 text-center text-sm text-gray-500">Loading menu…</main>;
+  const ingredients = selectedDish.ingredients ?? getDishIngredients(selectedDish.id);
+  const offers = getRestaurantOffers(selectedDish);
   const selectedOffer = offers.find((offer) => offer.id === selectedOfferId) ?? offers[0];
 
   return (

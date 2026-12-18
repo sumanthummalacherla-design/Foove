@@ -5,21 +5,19 @@ import {
   updateAccountFoodData,
   type AccountFoodDataPatch,
 } from "../../../features/user/data/accountFoodData";
-import { dishes } from "../../../features/swipe/data/Dishes";
+import { getDishes } from "../../../features/swipe/data/dishCatalog";
 
 export const runtime = "nodejs";
 
 const foodTypes = new Set(["Vegetarian", "Non-Vegetarian", "Eggetarian"]);
 const spiceLevels = new Set(["Mild", "Medium", "Spicy"]);
-const cuisines = new Set(dishes.flatMap((dish) => dish.cuisines));
-const dishIds = new Set(dishes.map((dish) => dish.id));
 
 async function getCurrentUserId() {
   const session = await auth.api.getSession({ headers: await headers() });
   return session?.user.id ?? null;
 }
 
-function parsePreferences(value: unknown) {
+function parsePreferences(value: unknown, cuisines: Set<string>) {
   if (value === null) return { valid: true as const, value: null };
   if (!value || typeof value !== "object") return { valid: false as const };
   const preferences = value as Record<string, unknown>;
@@ -40,7 +38,8 @@ function parsePreferences(value: unknown) {
   };
 }
 
-function parseDishIds(value: unknown) {
+function parseDishIds(value: unknown, dishes: Awaited<ReturnType<typeof getDishes>>) {
+  const dishIds = new Set(dishes.map((dish) => dish.id));
   if (!Array.isArray(value) || value.length > dishes.length) return { valid: false as const };
   if (value.some((id) => typeof id !== "number" || !Number.isInteger(id) || !dishIds.has(id))) {
     return { valid: false as const };
@@ -71,18 +70,20 @@ export async function PATCH(request: Request) {
 
   const input = body as Record<string, unknown>;
   const patch: AccountFoodDataPatch = {};
+  const dishes = await getDishes();
+  const cuisines = new Set(dishes.flatMap((dish) => dish.cuisines));
   if (Object.hasOwn(input, "preferences")) {
-    const parsed = parsePreferences(input.preferences);
+    const parsed = parsePreferences(input.preferences, cuisines);
     if (!parsed.valid) return Response.json({ error: "Choose valid food preferences." }, { status: 400 });
     patch.preferences = parsed.value;
   }
   if (Object.hasOwn(input, "savedDishIds")) {
-    const parsed = parseDishIds(input.savedDishIds);
+    const parsed = parseDishIds(input.savedDishIds, dishes);
     if (!parsed.valid) return Response.json({ error: "Invalid saved dish list." }, { status: 400 });
     patch.savedDishIds = parsed.value;
   }
   if (Object.hasOwn(input, "rejectedDishIds")) {
-    const parsed = parseDishIds(input.rejectedDishIds);
+    const parsed = parseDishIds(input.rejectedDishIds, dishes);
     if (!parsed.valid) return Response.json({ error: "Invalid rejected dish list." }, { status: 400 });
     patch.rejectedDishIds = parsed.value;
   }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { use, useState } from "react";
-import { dishes } from "../../features/swipe/data/Dishes";
+import { useDishCatalog } from "../../features/swipe/data/DishCatalogProvider";
 import { getRestaurantOffers } from "../../features/swipe/data/RestaurantOffers";
 
 type CartPageProps = {
@@ -10,14 +10,16 @@ type CartPageProps = {
 };
 
 export default function CartPage({ searchParams }: CartPageProps) {
+  const { dishes, loaded } = useDishCatalog();
   const { dishId, offerId, quantity: initialQuantity } = use(searchParams);
   const selectedDish = dishes.find((dish) => dish.id === Number(dishId)) ?? dishes[0];
-  const offers = getRestaurantOffers(selectedDish);
+  const offers = selectedDish ? getRestaurantOffers(selectedDish) : [];
   const selectedOffer = offers.find((offer) => offer.id === offerId) ?? offers[0];
   const parsedQuantity = Number(initialQuantity);
   const [quantity, setQuantity] = useState(
     Number.isInteger(parsedQuantity) && parsedQuantity > 0 ? Math.min(parsedQuantity, 99) : 1,
   );
+  if (!loaded || !selectedDish || !selectedOffer) return <main className="p-8 text-center text-sm text-gray-500">Loading menu…</main>;
   const deliveryFee = 30;
   const subtotal = selectedOffer.price * quantity;
   const total = subtotal + deliveryFee;

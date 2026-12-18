@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { use, useState } from "react";
 import { useRouter } from "next/navigation";
-import { dishes } from "../../features/swipe/data/Dishes";
+import { useDishCatalog } from "../../features/swipe/data/DishCatalogProvider";
 import { getRestaurantOffers } from "../../features/swipe/data/RestaurantOffers";
 
 type CheckoutPageProps = {
@@ -11,10 +11,12 @@ type CheckoutPageProps = {
 };
 
 export default function CheckoutPage({ searchParams }: CheckoutPageProps) {
+  const { dishes, loaded } = useDishCatalog();
   const router = useRouter();
   const { dishId, offerId, quantity: requestedQuantity } = use(searchParams);
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "cod">("upi");
   const selectedDish = dishes.find((dish) => dish.id === Number(dishId)) ?? dishes[0];
+  if (!loaded || !selectedDish) return <main className="p-8 text-center text-sm text-gray-500">Loading menu…</main>;
   const offers = getRestaurantOffers(selectedDish);
   const selectedOffer = offers.find((offer) => offer.id === offerId) ?? offers[0];
   const parsedQuantity = Number(requestedQuantity);

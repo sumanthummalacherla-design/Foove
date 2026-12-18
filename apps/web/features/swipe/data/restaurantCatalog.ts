@@ -1,4 +1,4 @@
-import { dishes, type Dish } from "./Dishes";
+import type { Dish } from "./Dishes";
 import { getRestaurantOffers, type RestaurantOffer } from "./RestaurantOffers";
 
 export function getRestaurantSlug(name: string) {
@@ -22,7 +22,7 @@ export type RestaurantCatalogEntry = {
   menuItems: RestaurantMenuItem[];
 };
 
-export function getRestaurantCatalog(): RestaurantCatalogEntry[] {
+export function getRestaurantCatalog(dishes: Dish[]): RestaurantCatalogEntry[] {
   const restaurants = new Map<string, RestaurantCatalogEntry>();
 
   for (const dish of dishes) {
@@ -57,6 +57,6 @@ export function getRestaurantCatalog(): RestaurantCatalogEntry[] {
     .sort((left, right) => left.name.localeCompare(right.name));
 }
 
-export function getRestaurantBySlug(slug: string) {
-  return getRestaurantCatalog().find((restaurant) => restaurant.slug === slug);
+export function getRestaurantBySlug(slug: string, dishes: Dish[]) {
+  return getRestaurantCatalog(dishes).find((restaurant) => restaurant.slug === slug);
 }

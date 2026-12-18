@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { dishes } from "../../features/swipe/data/Dishes";
+import { getDishes } from "../../features/swipe/data/dishCatalog";
 import { getRestaurantOffers } from "../../features/swipe/data/RestaurantOffers";
 
 type UpiPaymentPageProps = {
@@ -8,7 +8,9 @@ type UpiPaymentPageProps = {
 
 export default async function UpiPaymentPage({ searchParams }: UpiPaymentPageProps) {
   const { dishId, offerId, quantity: requestedQuantity } = await searchParams;
+  const dishes = await getDishes();
   const selectedDish = dishes.find((dish) => dish.id === Number(dishId)) ?? dishes[0];
+  if (!selectedDish) return <main className="p-8 text-center">Menu unavailable.</main>;
   const offers = getRestaurantOffers(selectedDish);
   const selectedOffer = offers.find((offer) => offer.id === offerId) ?? offers[0];
   const parsedQuantity = Number(requestedQuantity);

@@ -34,7 +34,7 @@ function parseBudget(craving: string) {
   return match ? Number(match[1]) : undefined;
 }
 
-function getHardFilteredDishes(request: FoodAssistantRequest) {
+function getHardFilteredDishes(request: FoodAssistantRequest, menu: Dish[] = dishes) {
   const craving = request.craving.toLowerCase();
   const budget = parseBudget(craving);
   const asksVegetarian = /\b(vegetarian|veg only|no meat|meatless)\b/.test(craving);
@@ -46,7 +46,7 @@ function getHardFilteredDishes(request: FoodAssistantRequest) {
     excludesChicken ? "chicken" : "",
   ].filter(Boolean);
 
-  return dishes.filter((dish) => {
+  return menu.filter((dish) => {
     if (budget !== undefined && dish.price > budget) return false;
     if (request.preferences?.foodType && dish.foodType !== request.preferences.foodType) return false;
     if (request.preferences?.spiceLevel && dish.spiceLevel !== request.preferences.spiceLevel) return false;
@@ -79,13 +79,15 @@ function scoreDish(dish: Dish, craving: string, cuisines: string[]) {
   return score;
 }
 
-export function getLocalFoodRecommendations(request: FoodAssistantRequest): FoodAssistantRecommendation[] {
+export function getLocalFoodRecommendations(request: FoodAssistantRequest, menu: Dish[] = dishes): FoodAssistantRecommendation[] {
   const rejectedIds = new Set(request.rejectedDishIds ?? []);
-  const candidates = getHardFilteredDishes(request).filter((dish) => !rejectedIds.has(dish.id));
+  const candidates = getHardFilteredDishes(request, menu).filter((dish) => !rejectedIds.has(dish.id));
   const ranked = rankDishes(
     candidates,
     request.rejectedDishIds ?? [],
     request.preferredDishIds ?? [],
+    false,
+    menu,
   );
   const rankedIds = new Map(ranked.map((dish, index) => [dish.id, ranked.length - index]));
   const sorted = [...candidates].sort((left, right) =>
@@ -106,10 +108,12 @@ export function getLocalFoodRecommendations(request: FoodAssistantRequest): Food
   });
 }
 
-export function getFoodAssistantCandidates(request: FoodAssistantRequest) {
+export function getFoodAssistantCandidates(request: FoodAssistantRequest, menu: Dish[] = dishes) {
   return rankDishes(
-    getHardFilteredDishes(request),
+    getHardFilteredDishes(request, menu),
     request.rejectedDishIds ?? [],
     request.preferredDishIds ?? [],
+    false,
+    menu,
   );
 }

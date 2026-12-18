@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRestaurantBySlug } from "../../../features/swipe/data/restaurantCatalog";
+import { getDishes } from "../../../features/swipe/data/dishCatalog";
 
 type RestaurantMenuPageProps = {
   params: Promise<{ id: string }>;
@@ -9,7 +10,7 @@ type RestaurantMenuPageProps = {
 
 export default async function RestaurantMenuPage({ params }: RestaurantMenuPageProps) {
   const { id } = await params;
-  const restaurant = getRestaurantBySlug(id);
+  const restaurant = getRestaurantBySlug(id, await getDishes());
   if (!restaurant) notFound();
 
   const heroDish = restaurant.menuItems[0]?.dish;

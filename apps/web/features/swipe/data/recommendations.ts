@@ -42,9 +42,10 @@ export function rankDishes(
   rejectedIds: number[],
   preferredIds: number[],
   includeRejected = false,
+  catalog: Dish[] = allDishes,
 ): Dish[] {
-  const rejectedDishes = allDishes.filter((dish) => rejectedIds.includes(dish.id));
-  const preferredDishes = allDishes.filter((dish) => preferredIds.includes(dish.id));
+  const rejectedDishes = catalog.filter((dish) => rejectedIds.includes(dish.id));
+  const preferredDishes = catalog.filter((dish) => preferredIds.includes(dish.id));
   const rejectedIngredients = getIngredientCounts(rejectedIds);
   const preferredIngredients = getIngredientCounts(preferredIds);
   const rejectedRestaurants = new Set(rejectedDishes.map((dish) => dish.restaurant));
@@ -53,7 +54,7 @@ export function rankDishes(
   return candidates
     .filter((dish) => includeRejected || !rejectedIds.includes(dish.id))
     .map((dish, originalOrder) => {
-      const ingredients = ingredientsByDishId[dish.id] ?? [];
+      const ingredients = dish.ingredients ?? ingredientsByDishId[dish.id] ?? [];
       const ingredientScore = ingredients.reduce((score, ingredient) =>
         score +
           (preferredIngredients.get(ingredient) ?? 0) * 10 -

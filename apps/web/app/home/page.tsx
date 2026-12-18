@@ -3,7 +3,7 @@
 import DishCard from "../../features/swipe/components/DishCard";
 import Image from "next/image";
 import Link from "next/link";
-import { dishes } from "../../features/swipe/data/Dishes";
+import { useDishCatalog } from "../../features/swipe/data/DishCatalogProvider";
 import { rankDishes } from "../../features/swipe/data/recommendations";
 import { fetchAccountFoodData, patchAccountFoodData } from "../../features/user/data/clientFoodData";
 import { useRouter } from "next/navigation";
@@ -15,6 +15,7 @@ type HomePageProps = {
 
 export default function HomePage({ searchParams }: HomePageProps) {
   const router = useRouter();
+  const { dishes, loaded: dishesLoaded } = useDishCatalog();
   const [swipedDishIds, setSwipedDishIds] = useState<number[]>([]);
   const [swipeSelectedDishIds, setSwipeSelectedDishIds] = useState<number[]>([]);
   const [rejectedDishIds, setRejectedDishIds] = useState<number[]>([]);
@@ -39,6 +40,8 @@ export default function HomePage({ searchParams }: HomePageProps) {
     availableDishes.filter((candidate) => !swipedDishIds.includes(candidate.id)),
     rejectedDishIds,
     swipeSelectedDishIds,
+    false,
+    dishes,
   );
   const dish = activeDishes[0];
   const hasPreferences = Boolean(foodType || spiceLevel || selectedCuisines.length);
@@ -68,8 +71,8 @@ export default function HomePage({ searchParams }: HomePageProps) {
   }, []);
 
   useEffect(() => {
-    if (accountDataReady) setIsDeckReady(true);
-  }, [accountDataReady]);
+    if (accountDataReady && dishesLoaded) setIsDeckReady(true);
+  }, [accountDataReady, dishesLoaded]);
 
   function handleSwipe(direction: "left" | "right", dishId: number) {
     const nextSwipedIds = [...new Set([...swipedDishIds, dishId])];

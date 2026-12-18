@@ -3,11 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { dishes } from "../../features/swipe/data/Dishes";
+import { useDishCatalog } from "../../features/swipe/data/DishCatalogProvider";
 import { getRestaurantSlug } from "../../features/swipe/data/restaurantCatalog";
 import { fetchAccountFoodData, patchAccountFoodData } from "../../features/user/data/clientFoodData";
 
 export default function SavedDishesPage() {
+  const { dishes } = useDishCatalog();
   const [preferredDishIds, setPreferredDishIds] = useState<number[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 

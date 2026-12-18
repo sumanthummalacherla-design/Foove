@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { dishes } from "../../features/swipe/data/Dishes";
+import { useDishCatalog } from "../../features/swipe/data/DishCatalogProvider";
 import { rankDishes } from "../../features/swipe/data/recommendations";
 import { fetchAccountFoodData } from "../../features/user/data/clientFoodData";
 
@@ -20,6 +20,7 @@ function getDishIcon(cuisine: string) {
 }
 
 export default function SearchPage() {
+  const { dishes } = useDishCatalog();
   const [query, setQuery] = useState("");
   const [rejectedDishIds, setRejectedDishIds] = useState<number[]>([]);
   const [preferredDishIds, setPreferredDishIds] = useState<number[]>([]);
@@ -38,12 +39,12 @@ export default function SearchPage() {
   }, []);
 
   const normalizedQuery = query.trim().toLowerCase();
-  const suggestedDishes = rankDishes(dishes, rejectedDishIds, preferredDishIds).slice(0, 5);
+  const suggestedDishes = rankDishes(dishes, rejectedDishIds, preferredDishIds, false, dishes).slice(0, 5);
   const searchResults = normalizedQuery
     ? rankDishes(dishes.filter((dish) =>
         [dish.name, dish.restaurant, ...dish.cuisines]
           .some((value) => value.toLowerCase().includes(normalizedQuery)),
-      ), rejectedDishIds, preferredDishIds, true)
+      ), rejectedDishIds, preferredDishIds, true, dishes)
     : [];
 
   return (

@@ -10,6 +10,7 @@ export type Dish = {
   foodType: "Vegetarian" | "Non-Vegetarian" | "Eggetarian";
   cuisines: string[];
   spiceLevel: "Mild" | "Medium" | "Spicy";
+  ingredients?: string[];
 };
 
 export const dishes: Dish[] = [

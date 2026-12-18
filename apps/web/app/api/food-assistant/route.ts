@@ -1,4 +1,5 @@
-import { dishes } from "../../../features/swipe/data/Dishes";
+import type { Dish } from "../../../features/swipe/data/Dishes";
+import { getDishes } from "../../../features/swipe/data/dishCatalog";
 import {
   getFoodAssistantCandidates,
   getLocalFoodRecommendations,
@@ -16,13 +17,13 @@ type OpenAIRecommendationPayload = {
   recommendations: { dish_id: number; reason: string }[];
 };
 
-function cleanIdList(value: unknown) {
+function cleanIdList(value: unknown, dishes: Dish[]) {
   return Array.isArray(value)
     ? value.filter((id): id is number => Number.isInteger(id) && dishes.some((dish) => dish.id === id))
     : [];
 }
 
-function parseRequest(body: unknown): FoodAssistantRequest | null {
+function parseRequest(body: unknown, dishes: Dish[]): FoodAssistantRequest | null {
   if (!body || typeof body !== "object") return null;
   const input = body as Record<string, unknown>;
   const craving = typeof input.craving === "string" ? input.craving.trim().slice(0, MAX_CRAVING_LENGTH) : "";
@@ -41,13 +42,13 @@ function parseRequest(body: unknown): FoodAssistantRequest | null {
         ? rawPreferences.cuisines.filter((item): item is string => typeof item === "string" && new Set(dishes.flatMap((dish) => dish.cuisines)).has(item))
         : [],
     },
-    preferredDishIds: cleanIdList(input.preferredDishIds),
-    rejectedDishIds: cleanIdList(input.rejectedDishIds),
+    preferredDishIds: cleanIdList(input.preferredDishIds, dishes),
+    rejectedDishIds: cleanIdList(input.rejectedDishIds, dishes),
   };
 }
 
-function localResponse(request: FoodAssistantRequest, source: "missing-key" | "provider-error" = "missing-key") {
-  const recommendations = getLocalFoodRecommendations(request);
+function localResponse(request: FoodAssistantRequest, dishes: Dish[], source: "missing-key" | "provider-error" = "missing-key") {
+  const recommendations = getLocalFoodRecommendations(request, dishes);
   return Response.json({
     mode: "local",
     notice: source === "missing-key"
@@ -60,7 +61,7 @@ function localResponse(request: FoodAssistantRequest, source: "missing-key" | "p
   });
 }
 
-async function getOpenAIRecommendations(request: FoodAssistantRequest, candidateDishes: typeof dishes) {
+async function getOpenAIRecommendations(request: FoodAssistantRequest, candidateDishes: Dish[], dishes: Dish[]) {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return null;
 
@@ -126,11 +127,11 @@ async function getOpenAIRecommendations(request: FoodAssistantRequest, candidate
               likedDishIds: request.preferredDishIds,
               rejectedDishPatterns: (request.rejectedDishIds ?? []).map((id) => {
                 const dish = dishes.find((candidate) => candidate.id === id);
-                return dish ? { id, name: dish.name, restaurant: dish.restaurant, ingredients: getDishIngredients(id) } : null;
+                return dish ? { id, name: dish.name, restaurant: dish.restaurant, ingredients: dish.ingredients ?? getDishIngredients(id) } : null;
               }).filter(Boolean),
               likedDishPatterns: (request.preferredDishIds ?? []).map((id) => {
                 const dish = dishes.find((candidate) => candidate.id === id);
-                return dish ? { id, name: dish.name, restaurant: dish.restaurant, ingredients: getDishIngredients(id) } : null;
+                return dish ? { id, name: dish.name, restaurant: dish.restaurant, ingredients: dish.ingredients ?? getDishIngredients(id) } : null;
               }).filter(Boolean),
               excludedDishIds: request.rejectedDishIds,
               eligibleMenu: menu,
@@ -185,7 +186,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "Please enter a food craving." }, { status: 400 });
   }
 
-  const parsedRequest = parseRequest(body);
+  const dishes = await getDishes();
+  const parsedRequest = parseRequest(body, dishes);
   if (!parsedRequest) {
     return Response.json({ error: "Tell me a little more about what you’d like to eat." }, { status: 400 });
   }
@@ -195,17 +197,17 @@ export async function POST(request: Request) {
   parsedRequest.preferredDishIds = accountData.savedDishIds;
   parsedRequest.rejectedDishIds = accountData.rejectedDishIds;
 
-  const candidates = getFoodAssistantCandidates(parsedRequest);
-  if (!candidates.length) return localResponse(parsedRequest);
+  const candidates = getFoodAssistantCandidates(parsedRequest, dishes);
+  if (!candidates.length) return localResponse(parsedRequest, dishes);
 
   if (process.env.OPENAI_API_KEY) {
     try {
-      const recommendations = await getOpenAIRecommendations(parsedRequest, candidates);
+      const recommendations = await getOpenAIRecommendations(parsedRequest, candidates, dishes);
       if (recommendations) return Response.json(recommendations);
     } catch {
-      return localResponse(parsedRequest, "provider-error");
+      return localResponse(parsedRequest, dishes, "provider-error");
     }
   }
 
-  return localResponse(parsedRequest);
+  return localResponse(parsedRequest, dishes);
 }

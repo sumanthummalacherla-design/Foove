@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { dishes } from "../../features/swipe/data/Dishes";
+import { useDishCatalog } from "../../features/swipe/data/DishCatalogProvider";
 
 type RecommendationResult = {
   mode: "openai" | "local";
@@ -13,6 +13,7 @@ type RecommendationResult = {
 };
 
 export default function AIRecommendations({ craving }: { craving: string }) {
+  const { dishes } = useDishCatalog();
   const [result, setResult] = useState<RecommendationResult | null>(null);
   const [error, setError] = useState("");
   const [retryToken, setRetryToken] = useState(0);
