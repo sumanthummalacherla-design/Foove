@@ -4,6 +4,7 @@ import Link from "next/link";
 import { use, useState } from "react";
 import { useDishCatalog } from "../../features/swipe/data/DishCatalogProvider";
 import { getRestaurantOffers } from "../../features/swipe/data/RestaurantOffers";
+import DishImage from "../../features/swipe/components/DishImage";
 
 type CartPageProps = {
   searchParams: Promise<{ dishId?: string; offerId?: string; quantity?: string }>;
@@ -41,9 +42,7 @@ export default function CartPage({ searchParams }: CartPageProps) {
         </section>
 
         <article className="mt-5 flex gap-3 rounded-xl border border-gray-100 p-3">
-          <div className="flex h-[85px] w-[85px] shrink-0 items-center justify-center rounded-xl bg-orange-50 text-3xl" role="img" aria-label={`${selectedDish.cuisines[0]} food illustration`}>
-            🍽️
-          </div>
+          <div className="relative h-[85px] w-[85px] shrink-0 overflow-hidden rounded-xl bg-orange-50"><DishImage dishId={selectedDish.id} alt={selectedDish.name} /></div>
           <div className="flex min-w-0 flex-1 flex-col justify-between py-1">
             <div>
               <h3 className="text-sm font-semibold">{selectedDish.name}</h3>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getDishes } from "../../features/swipe/data/dishCatalog";
 import { getRestaurantOffers } from "../../features/swipe/data/RestaurantOffers";
 import PlaceOrderButton from "../../features/orders/PlaceOrderButton";
+import DishImage from "../../features/swipe/components/DishImage";
 
 type UpiPaymentPageProps = {
   searchParams: Promise<{ dishId?: string; offerId?: string; quantity?: string; addressId?: string }>;
@@ -36,6 +37,7 @@ export default async function UpiPaymentPage({ searchParams }: UpiPaymentPagePro
         </section>
 
         <section className="mt-6 rounded-xl border border-gray-200 p-4">
+          <div className="relative mb-3 h-36 overflow-hidden rounded-lg bg-orange-50"><DishImage dishId={selectedDish.id} alt={selectedDish.name} /></div>
           <div className="flex justify-between text-sm">
             <span className="text-gray-500">Pay to</span>
             <span className="font-medium">{selectedOffer.restaurant}</span>

@@ -7,6 +7,7 @@ import { useDishCatalog } from "../../features/swipe/data/DishCatalogProvider";
 import { getRestaurantOffers } from "../../features/swipe/data/RestaurantOffers";
 import type { SavedAddress } from "../../features/user/data/accountFoodData";
 import PlaceOrderButton from "../../features/orders/PlaceOrderButton";
+import DishImage from "../../features/swipe/components/DishImage";
 
 type CheckoutPageProps = {
   searchParams: Promise<{ dishId?: string; offerId?: string; quantity?: string }>;
@@ -70,6 +71,7 @@ export default function CheckoutPage({ searchParams }: CheckoutPageProps) {
         </section>
 
         <section className="mt-5 rounded-lg border border-gray-100 p-3">
+          <div className="relative mb-3 h-36 overflow-hidden rounded-lg bg-orange-50"><DishImage dishId={selectedDish.id} alt={selectedDish.name} /></div>
           <h2 className="text-sm font-semibold">Order from {selectedOffer.restaurant}</h2>
           <p className="mt-2 text-sm">{selectedDish.name} × {quantity}</p>
           <p className="mt-1 text-xs text-gray-500">Restaurant rating: ★ {selectedOffer.rating.toFixed(1)}</p>

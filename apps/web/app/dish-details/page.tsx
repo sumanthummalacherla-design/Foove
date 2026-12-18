@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useDishCatalog } from "../../features/swipe/data/DishCatalogProvider";
 import { getRestaurantOffers } from "../../features/swipe/data/RestaurantOffers";
 import { getDishIngredients } from "../../features/swipe/data/recommendations";
+import DishImage from "../../features/swipe/components/DishImage";
 
 type DishDetailsPageProps = { searchParams: Promise<{ id?: string }> };
 
@@ -33,9 +34,7 @@ export default function DishDetailsPage({ searchParams }: DishDetailsPageProps) 
         </header>
 
         <article className="mt-2 overflow-hidden rounded-xl bg-gray-100">
-          <div className="flex h-[170px] items-center justify-center bg-orange-50 text-6xl" role="img" aria-label={`${selectedDish.cuisines[0]} food illustration`}>
-            🍽️
-          </div>
+          <div className="relative h-[170px] bg-orange-50"><DishImage dishId={selectedDish.id} alt={selectedDish.name} /></div>
 
           <div className="px-3 pb-4 pt-3">
             <div className="flex items-center justify-between gap-2">

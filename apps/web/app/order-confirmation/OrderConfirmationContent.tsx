@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
+import DishImage from "../../features/swipe/components/DishImage";
 
 type Order = {
   orderId: string;
+  dishId: number;
   dishName: string;
   quantity: number;
   restaurant: string;
@@ -36,6 +38,7 @@ export default function OrderConfirmationContent({ searchParams }: { searchParam
         <div className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-emerald-50 text-3xl text-emerald-500" aria-hidden="true">✓</div>
         <section className="mt-6 text-center"><h1 className="text-xl font-semibold">Demo Order Placed</h1><p className="mt-1 text-sm text-emerald-600">Order {order.orderId.slice(0, 8).toUpperCase()} is saved to your account.</p></section>
         <section className="mt-7 rounded-xl bg-gray-50 p-4 text-sm leading-6">
+          <div className="relative mb-3 h-36 overflow-hidden rounded-lg bg-orange-50"><DishImage dishId={order.dishId} alt={order.dishName} /></div>
           <p className="font-semibold">{order.restaurant}</p><p>{order.dishName} × {order.quantity}</p>
           <p>Restaurant rating: ★ {order.restaurantRating.toFixed(1)}</p><p>Estimated delivery: {order.deliveryTime}</p>
           <p>Payment: {order.paymentMethod === "upi" ? "UPI (demo)" : "Cash on delivery"}</p><p>Status: {order.status}</p>

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import DishImage from "../../features/swipe/components/DishImage";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useDishCatalog } from "../../features/swipe/data/DishCatalogProvider";
@@ -44,13 +44,7 @@ export default function SavedDishesPage() {
             {savedDishes.map((dish) => (
               <article key={dish.id} className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
                 <Link href={`/dish-details?id=${dish.id}`} className="relative block h-36 bg-orange-50">
-                  <Image
-                    src={`/dishes/${String(dish.id).padStart(2, "0")}.jpg`}
-                    alt={dish.name}
-                    fill
-                    sizes="(max-width: 640px) 100vw, 353px"
-                    className="object-cover"
-                  />
+                  <DishImage dishId={dish.id} alt={dish.name} />
                 </Link>
                 <div className="p-3">
                   <div className="flex items-start justify-between gap-3">

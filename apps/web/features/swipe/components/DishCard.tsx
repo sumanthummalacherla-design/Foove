@@ -1,5 +1,5 @@
 import type { Dish } from "../data/Dishes";
-import Image from "next/image";
+import DishImage from "./DishImage";
 import Link from "next/link";
 import { getRestaurantSlug } from "../data/restaurantCatalog";
 import { useRef, useState } from "react";
@@ -86,13 +86,7 @@ export default function DishCard({ dish, onSelect, onSwipe, isPreferred, onToggl
   )}
   {/* Dish image */}
   <div className="relative h-60 overflow-hidden bg-orange-50">
-    <Image
-      src={`/dishes/${String(dish.id).padStart(2, "0")}.jpg`}
-      alt={dish.name}
-      fill
-      sizes="(max-width: 640px) 100vw, 353px"
-      className="object-cover"
-    />
+    <DishImage dishId={dish.id} alt={dish.name} />
     <button
       type="button"
       className={`absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-2xl shadow-md transition-transform hover:scale-110 ${isPreferred ? "text-rose-600" : "text-gray-500"}`}

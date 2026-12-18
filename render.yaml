@@ -19,6 +19,8 @@ services:
         generateValue: true
       - key: BETTER_AUTH_URL
         value: https://foove.onrender.com
+      - key: NEXT_PUBLIC_IMAGE_BASE_URL
+        value: ""
       - key: OPENAI_API_KEY
         sync: false
       - key: OPENAI_MODEL

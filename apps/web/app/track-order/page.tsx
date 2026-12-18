@@ -3,9 +3,11 @@
 import Link from "next/link";
 import LocalClock from "../LocalClock";
 import { use, useEffect, useState } from "react";
+import DishImage from "../../features/swipe/components/DishImage";
 
 type TrackedOrder = {
   orderId: string;
+  dishId: number;
   dishName: string;
   quantity: number;
   restaurant: string;
@@ -47,7 +49,7 @@ export default function TrackOrderPage({ searchParams }: { searchParams: Promise
             <p className="mt-4 text-xs text-gray-500">This is a demo order. Its status changes when the order is updated in Foove.</p>
           </section>
           <div className="mt-5 border-t border-gray-200" />
-          <section className="mt-4 text-sm leading-6"><p className="font-semibold">{order.restaurant}</p><p>{order.dishName} × {order.quantity}</p><p className="mt-1 text-xs text-gray-500">Order #{order.orderId.slice(0, 8).toUpperCase()}</p></section>
+          <section className="mt-4 text-sm leading-6"><div className="relative mb-3 h-36 overflow-hidden rounded-lg bg-orange-50"><DishImage dishId={order.dishId} alt={order.dishName} /></div><p className="font-semibold">{order.restaurant}</p><p>{order.dishName} × {order.quantity}</p><p className="mt-1 text-xs text-gray-500">Order #{order.orderId.slice(0, 8).toUpperCase()}</p></section>
           <section className="mt-5"><h2 className="text-base font-semibold">Delivery Address</h2><p className="mt-1 text-sm leading-5">{order.deliveryAddress.recipient} · {order.deliveryAddress.phone}<br />{order.deliveryAddress.addressLine1}{order.deliveryAddress.addressLine2 ? `, ${order.deliveryAddress.addressLine2}` : ""}<br />{order.deliveryAddress.city}, {order.deliveryAddress.state} {order.deliveryAddress.postalCode}</p></section>
           <Link href={`/order-confirmation?orderId=${encodeURIComponent(order.orderId)}`} className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-[#FF6333] text-sm font-semibold text-white shadow-md">View Order</Link>
         </>}

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import DishImage from "../../../features/swipe/components/DishImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRestaurantBySlug } from "../../../features/swipe/data/restaurantCatalog";
@@ -25,13 +25,7 @@ export default async function RestaurantMenuPage({ params }: RestaurantMenuPageP
         <header className="mt-4 overflow-hidden rounded-2xl bg-white shadow-sm">
           <div className="relative h-40 bg-orange-50">
             {heroDish && (
-              <Image
-                src={`/dishes/${String(heroDish.id).padStart(2, "0")}.jpg`}
-                alt={`${restaurant.name} menu`}
-                fill
-                sizes="(max-width: 640px) 100vw, 420px"
-                className="object-cover"
-              />
+              <DishImage dishId={heroDish.id} alt={`${restaurant.name} menu`} />
             )}
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent p-4 pt-10 text-white">
               <h1 className="text-xl font-bold">{restaurant.name}</h1>
@@ -57,13 +51,7 @@ export default async function RestaurantMenuPage({ params }: RestaurantMenuPageP
                 className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-orange-50"
                 aria-label={`View ${dish.name} details`}
               >
-                <Image
-                  src={`/dishes/${String(dish.id).padStart(2, "0")}.jpg`}
-                  alt={dish.name}
-                  fill
-                  sizes="96px"
-                  className="object-cover"
-                />
+                <DishImage dishId={dish.id} alt={dish.name} />
               </Link>
 
               <div className="flex min-w-0 flex-1 flex-col">

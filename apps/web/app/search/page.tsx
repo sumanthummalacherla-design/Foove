@@ -5,19 +5,7 @@ import { useEffect, useState } from "react";
 import { useDishCatalog } from "../../features/swipe/data/DishCatalogProvider";
 import { rankDishes } from "../../features/swipe/data/recommendations";
 import { fetchAccountFoodData } from "../../features/user/data/clientFoodData";
-
-function getDishIcon(cuisine: string) {
-  const icons: Record<string, string> = {
-    "North-Indian": "🍛",
-    "South-Indian": "🥞",
-    Chinese: "🥡",
-    Italian: "🍝",
-    Mexican: "🌮",
-    American: "🍔",
-  };
-
-  return icons[cuisine] ?? "🍽️";
-}
+import DishImage from "../../features/swipe/components/DishImage";
 
 export default function SearchPage() {
   const { dishes } = useDishCatalog();
@@ -86,13 +74,7 @@ export default function SearchPage() {
                         href={`/dish-details?id=${dish.id}`}
                         className="flex items-center gap-3 rounded-lg border border-gray-100 p-3 hover:border-orange-300"
                       >
-                        <div
-                          role="img"
-                          aria-label={`${dish.cuisines[0] ?? "Dish"} dish thumbnail`}
-                          className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md bg-orange-50 text-3xl"
-                        >
-                          {getDishIcon(dish.cuisines[0])}
-                        </div>
+                        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md bg-orange-50"><DishImage dishId={dish.id} alt={dish.name} /></div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
                             <span className="text-sm font-semibold">{dish.name}</span>
@@ -127,13 +109,7 @@ export default function SearchPage() {
               <p className="text-sm text-gray-500" role="status">Loading suggestions…</p>
             ) : suggestedDishes.map((dish) => (
               <Link key={dish.id} href={`/dish-details?id=${dish.id}`} className="mb-3 flex items-center gap-3 rounded-lg border border-gray-100 p-3">
-                <div
-                  role="img"
-                  aria-label={`${dish.cuisines[0] ?? "Dish"} dish thumbnail`}
-                  className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md bg-orange-50 text-3xl"
-                >
-                  {getDishIcon(dish.cuisines[0])}
-                </div>
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md bg-orange-50"><DishImage dishId={dish.id} alt={dish.name} /></div>
                 <div className="min-w-0">
                   <h2 className="text-sm font-semibold">{dish.name}</h2>
                   <p className="mt-1 truncate text-xs text-gray-600">{dish.restaurant} · {dish.cuisines.join(", ")}</p>

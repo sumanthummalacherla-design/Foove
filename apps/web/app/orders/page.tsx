@@ -3,9 +3,11 @@
 import Link from "next/link";
 import LocalClock from "../LocalClock";
 import { useEffect, useState } from "react";
+import DishImage from "../../features/swipe/components/DishImage";
 
 type Order = {
   orderId: string;
+  dishId: number;
   dishName: string;
   quantity: number;
   restaurant: string;
@@ -34,7 +36,8 @@ export default function OrdersPage() {
   const activeOrders = orders.filter((order) => !["Delivered", "Cancelled"].includes(order.status));
   const previousOrders = orders.filter((order) => ["Delivered", "Cancelled"].includes(order.status));
   function orderCard(order: Order) {
-    return <article key={order.orderId} className="rounded-xl border border-gray-100 p-4 shadow-sm">
+    return <article key={order.orderId} className="rounded-xl border border-gray-100 p-3 shadow-sm">
+      <div className="relative mb-3 h-32 overflow-hidden rounded-lg bg-orange-50"><DishImage dishId={order.dishId} alt={order.dishName} /></div>
       <div className="flex items-start justify-between gap-3"><div><h3 className="text-sm font-semibold">{order.restaurant}</h3><p className="mt-1 text-sm">{order.dishName} × {order.quantity}</p><p className="mt-1 text-xs text-gray-500">{new Date(order.createdAt).toLocaleString()}</p></div><p className="text-sm font-semibold">₹{order.total}</p></div>
       <p className="mt-3 text-xs font-medium text-purple-800">{order.status}</p>
       <Link href={`/track-order?orderId=${encodeURIComponent(order.orderId)}`} className="mt-3 inline-flex text-xs font-semibold text-orange-600">Track order →</Link>

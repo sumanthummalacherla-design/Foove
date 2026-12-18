@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import DishImage from "../../features/swipe/components/DishImage";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useDishCatalog } from "../../features/swipe/data/DishCatalogProvider";
@@ -114,13 +114,7 @@ export default function AIRecommendations({ craving }: { craving: string }) {
                 style={{ animation: `assistant-rise 380ms ease-out ${index * 70}ms both` }}
               >
                 <div className="relative h-40 overflow-hidden bg-orange-50">
-                  <Image
-                    src={`/dishes/${String(dish.id).padStart(2, "0")}.jpg`}
-                    alt={dish.name}
-                    fill
-                    sizes="(max-width: 640px) 100vw, 420px"
-                    className="object-cover transition duration-500 group-hover:scale-105"
-                  />
+                  <DishImage dishId={dish.id} alt={dish.name} className="object-cover transition duration-500 group-hover:scale-105" />
                   <span className="absolute right-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-amber-600 shadow">
                     ★ {dish.rating.toFixed(1)}
                   </span>
