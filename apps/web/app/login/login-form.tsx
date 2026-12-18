@@ -1,0 +1,53 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { authClient } from "../../lib/auth-client";
+
+export default function LoginForm({ next }: { next: string }) {
+  const router = useRouter();
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      const result = mode === "signup"
+        ? await authClient.signUp.email({ name: name.trim(), email: email.trim(), password })
+        : await authClient.signIn.email({ email: email.trim(), password });
+      if (result.error) throw new Error(result.error.message || "Could not sign in.");
+      router.replace(next);
+      router.refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not sign in. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#fffaf7] px-5 py-10 text-gray-900">
+      <section className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-lg shadow-orange-100">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-600">Foove</p>
+        <h1 className="mt-2 text-2xl font-bold">{mode === "signup" ? "Create your account" : "Welcome back"}</h1>
+        <p className="mt-2 text-sm text-gray-600">Save your food preferences and favorite dishes to your account.</p>
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          {mode === "signup" && <label className="block text-sm font-medium">Name<input required autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 outline-none focus:border-orange-500" /></label>}
+          <label className="block text-sm font-medium">Email<input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 outline-none focus:border-orange-500" /></label>
+          <label className="block text-sm font-medium">Password<input required type="password" minLength={8} maxLength={128} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 outline-none focus:border-orange-500" /></label>
+          {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+          <button disabled={busy} className="w-full rounded-xl bg-orange-500 py-3 font-semibold text-white disabled:opacity-60">{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</button>
+        </form>
+        <button type="button" onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setError(""); }} className="mt-4 w-full text-sm text-purple-800">
+          {mode === "signup" ? "Already have an account? Sign in" : "New to Foove? Create an account"}
+        </button>
+      </section>
+    </main>
+  );
+}
