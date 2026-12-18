@@ -9,6 +9,7 @@ import { getDishIngredients } from "../../../features/swipe/data/recommendations
 import { headers } from "next/headers";
 import { auth } from "../../../lib/auth";
 import { getAccountFoodData } from "../../../features/user/data/accountFoodData";
+import { consumeFoodAssistantRequest } from "../../../features/user/data/rateLimit";
 
 const MAX_CRAVING_LENGTH = 300;
 
@@ -178,6 +179,13 @@ async function getOpenAIRecommendations(request: FoodAssistantRequest, candidate
 export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return Response.json({ error: "Sign in to use the food assistant." }, { status: 401 });
+  const quota = await consumeFoodAssistantRequest(session.user.id);
+  if (!quota.allowed) {
+    return Response.json(
+      { error: "You’ve reached the assistant limit. Please try again in a minute." },
+      { status: 429, headers: { "Retry-After": String(quota.retryAfterSeconds), "Cache-Control": "no-store" } },
+    );
+  }
 
   let body: unknown;
   try {
