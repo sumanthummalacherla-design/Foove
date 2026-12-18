@@ -5,6 +5,20 @@ export type AccountFoodData = {
   preferences: FoodPreferences | null;
   savedDishIds: number[];
   rejectedDishIds: number[];
+  addresses: SavedAddress[];
+};
+
+export type SavedAddress = {
+  id: string;
+  label: "Home" | "Work" | "Other";
+  recipient: string;
+  phone: string;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  isDefault: boolean;
 };
 
 export type AccountFoodDataPatch = Partial<AccountFoodData>;
@@ -30,6 +44,7 @@ export async function getAccountFoodData(userId: string): Promise<AccountFoodDat
     preferences: stored?.preferences ?? null,
     savedDishIds: stored?.savedDishIds ?? [],
     rejectedDishIds: stored?.rejectedDishIds ?? [],
+    addresses: stored?.addresses ?? [],
   };
 }
 
