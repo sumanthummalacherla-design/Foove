@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 
 type Address = {
   id: string;
@@ -18,7 +19,8 @@ type Address = {
 type Draft = Omit<Address, "id" | "isDefault">;
 const emptyDraft: Draft = { label: "Home", recipient: "", phone: "", addressLine1: "", addressLine2: "", city: "", state: "", postalCode: "" };
 
-export default function AddressesManager() {
+export default function AddressesManager({ returnTo }: { returnTo: string | null }) {
+  const router = useRouter();
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -76,6 +78,7 @@ export default function AddressesManager() {
       setEditingId(null);
       setDraft(emptyDraft);
       setShowForm(false);
+      if (!editingId && returnTo) router.push(returnTo);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not save address.");
     } finally {
