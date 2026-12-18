@@ -36,11 +36,19 @@ export default function LoginForm({ next }: { next: string }) {
       <section className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-lg shadow-orange-100">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-600">Foove</p>
         <h1 className="mt-2 text-2xl font-bold">{mode === "signup" ? "Create your account" : "Welcome back"}</h1>
-        <p className="mt-2 text-sm text-gray-600">Save your food preferences and favorite dishes to your account.</p>
+        <p className="mt-2 text-sm text-gray-600">{mode === "signup" ? "Register to save your food preferences and favorite dishes." : "Sign in to continue discovering food you’ll love."}</p>
+        {mode === "signup" && (
+          <ol className="mt-4 list-inside list-decimal space-y-1 rounded-xl bg-orange-50 p-3 text-xs leading-5 text-gray-700" aria-label="How to register">
+            <li>Enter your name.</li>
+            <li>Use an email address you can access.</li>
+            <li>Create a password with at least 8 characters.</li>
+            <li>Select Create account to finish registration.</li>
+          </ol>
+        )}
         <form onSubmit={submit} className="mt-6 space-y-4">
           {mode === "signup" && <label className="block text-sm font-medium">Name<input required autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 outline-none focus:border-orange-500" /></label>}
           <label className="block text-sm font-medium">Email<input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 outline-none focus:border-orange-500" /></label>
-          <label className="block text-sm font-medium">Password<input required type="password" minLength={8} maxLength={128} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 outline-none focus:border-orange-500" /></label>
+          <label className="block text-sm font-medium">Password<input required type="password" minLength={8} maxLength={128} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} aria-describedby={mode === "signup" ? "signup-password-help" : undefined} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 outline-none focus:border-orange-500" />{mode === "signup" && <span id="signup-password-help" className="mt-1 block text-xs font-normal text-gray-500">8–128 characters. Choose a password you haven’t used elsewhere.</span>}</label>
           {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
           <button disabled={busy} className="w-full rounded-xl bg-orange-500 py-3 font-semibold text-white disabled:opacity-60">{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</button>
         </form>
