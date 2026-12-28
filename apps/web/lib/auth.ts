@@ -13,7 +13,12 @@ export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
   trustedOrigins: [
     "https://foove.vercel.app",
-    "http://localhost:3000",
+    ...(process.env.VERCEL_URL
+      ? ["https://" + process.env.VERCEL_URL]
+      : []),
+    ...(process.env.NODE_ENV !== "production"
+      ? ["http://localhost:3000"]
+      : []),
   ],
   secret: secret || "foove-local-development-secret-only-change-before-deploy-0001",
   database: mongodbAdapter(mongoDb, { client: mongoClient }),
