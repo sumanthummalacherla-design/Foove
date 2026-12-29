@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useDishCatalog } from "../../features/swipe/data/DishCatalogProvider";
 import { rankDishes } from "../../features/swipe/data/recommendations";
+import type { SavedAddress } from "../../features/user/data/accountFoodData";
 import { fetchAccountFoodData } from "../../features/user/data/clientFoodData";
 import DishImage from "../../features/swipe/components/DishImage";
 
@@ -12,6 +13,7 @@ export default function SearchPage() {
   const [query, setQuery] = useState("");
   const [rejectedDishIds, setRejectedDishIds] = useState<number[]>([]);
   const [preferredDishIds, setPreferredDishIds] = useState<number[]>([]);
+  const [defaultAddress, setDefaultAddress] = useState<SavedAddress | null>(null);
   const [isRejectionsLoaded, setIsRejectionsLoaded] = useState(false);
 
   useEffect(() => {
@@ -19,9 +21,11 @@ export default function SearchPage() {
     void fetchAccountFoodData(controller.signal).then((data) => {
       setRejectedDishIds(data.rejectedDishIds);
       setPreferredDishIds(data.savedDishIds);
+      setDefaultAddress(data.addresses.find((address) => address.isDefault) ?? data.addresses[0] ?? null);
     }).catch(() => {
       setRejectedDishIds([]);
       setPreferredDishIds([]);
+      setDefaultAddress(null);
     }).finally(() => setIsRejectionsLoaded(true));
     return () => controller.abort();
   }, []);
@@ -44,7 +48,14 @@ export default function SearchPage() {
 
         <section className="mb-5">
           <p className="text-xs text-gray-500">Delivering To</p>
-          <p className="text-sm font-medium">Tirupati</p>
+          <Link href="/addressess" className="mt-0.5 inline-flex items-center gap-1 text-sm font-medium hover:text-orange-600">
+            <span>
+              {defaultAddress
+                ? `${defaultAddress.label} · ${defaultAddress.city}`
+                : "Set delivery address"}
+            </span>
+            <span aria-hidden="true" className="text-xs text-orange-500">▾</span>
+          </Link>
         </section>
 
         <div className="mb-5 flex h-10 items-center gap-3 rounded-lg bg-gray-100 px-3">
