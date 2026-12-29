@@ -15,7 +15,10 @@ async function ensureIndexes() {
   indexSetup ??= Promise.all([
     collection.createIndex({ userId: 1, windowStart: 1 }, { unique: true }),
     collection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
-  ]).then(() => undefined);
+  ]).then(() => undefined).catch((error) => {
+    indexSetup = undefined;
+    throw error;
+  });
   await indexSetup;
 }
 
@@ -32,7 +35,6 @@ export async function consumeFoodAssistantRequest(userId: string) {
       $setOnInsert: { expiresAt },
     }, { upsert: true });
   } catch (error) {
-    // Another request may create the unique window document concurrently.
     if (!error || typeof error !== "object" || !("code" in error) || error.code !== 11000) throw error;
     await collection.updateOne(filter, { $inc: { count: 1 } });
   }

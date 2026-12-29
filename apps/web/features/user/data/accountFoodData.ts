@@ -33,7 +33,12 @@ const accountFoodDataCollection = mongoDb.collection<StoredAccountFoodData>("foo
 let accountFoodDataIndex: Promise<string> | undefined;
 
 async function ensureAccountFoodDataIndex() {
-  accountFoodDataIndex ??= accountFoodDataCollection.createIndex({ userId: 1 }, { unique: true });
+  accountFoodDataIndex ??= accountFoodDataCollection
+    .createIndex({ userId: 1 }, { unique: true })
+    .catch((error) => {
+      accountFoodDataIndex = undefined;
+      throw error;
+    });
   await accountFoodDataIndex;
 }
 

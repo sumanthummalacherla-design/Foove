@@ -19,7 +19,10 @@ async function initializeCatalog() {
         },
       })), { ordered: false });
     }
-  })();
+  })().catch((error) => {
+    initializePromise = undefined;
+    throw error;
+  });
   await initializePromise;
 }
 

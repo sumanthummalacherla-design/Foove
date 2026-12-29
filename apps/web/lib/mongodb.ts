@@ -15,8 +15,6 @@ export const mongoClient = globalForMongo.fooveMongoClient ?? new MongoClient(ur
   serverSelectionTimeoutMS: 15000,
 });
 
-if (process.env.NODE_ENV !== "production") {
-  globalForMongo.fooveMongoClient = mongoClient;
-}
+globalForMongo.fooveMongoClient = mongoClient;
 
 export const mongoDb = mongoClient.db(process.env.MONGODB_DB || "foove");

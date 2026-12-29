@@ -37,7 +37,10 @@ async function ensureIndexes() {
   indexesReady ??= Promise.all([
     collection.createIndex({ userId: 1, createdAt: -1 }),
     collection.createIndex({ userId: 1, idempotencyKey: 1 }, { unique: true }),
-  ]).then(() => undefined);
+  ]).then(() => undefined).catch((error) => {
+    indexesReady = undefined;
+    throw error;
+  });
   await indexesReady;
 }
 
