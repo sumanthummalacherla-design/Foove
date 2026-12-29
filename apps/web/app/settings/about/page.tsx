@@ -3,7 +3,7 @@ import LocalClock from "../../LocalClock";
 
 export default function AboutFoovePage() {
   return (
-    <main className="min-h-screen bg-white px-5 pt-3 text-gray-900">
+    <main className="min-h-screen bg-white px-5 pb-6 pt-3 text-gray-900">
       <div className="mx-auto w-full max-w-[353px]">
         <div className="flex h-4 items-center text-[11px]"><LocalClock /></div>
 
@@ -49,6 +49,10 @@ export default function AboutFoovePage() {
         >
           Back to Settings
         </Link>
+
+        <p className="mt-6 text-center text-xs text-gray-900/40">
+          created by Suman Thummalacherla
+        </p>
       </div>
     </main>
   );
