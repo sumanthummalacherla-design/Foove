@@ -50,8 +50,13 @@ function parseDishIds(value: unknown, dishes: Awaited<ReturnType<typeof getDishe
 export async function GET() {
   const userId = await getCurrentUserId();
   if (!userId) return Response.json({ error: "Sign in to access your food data." }, { status: 401 });
-  const data = await getAccountFoodData(userId);
-  return Response.json(data, { headers: { "Cache-Control": "private, no-store" } });
+  const [data, dishes] = await Promise.all([getAccountFoodData(userId), getDishes()]);
+  const activeDishIds = new Set(dishes.map((dish) => dish.id));
+  return Response.json({
+    ...data,
+    savedDishIds: data.savedDishIds.filter((id) => activeDishIds.has(id)),
+    rejectedDishIds: data.rejectedDishIds.filter((id) => activeDishIds.has(id)),
+  }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function PATCH(request: Request) {

@@ -20,12 +20,12 @@ export type FoodAssistantRecommendation = {
 };
 
 const cuisineAliases: Record<string, string[]> = {
-  "north-indian": ["north indian", "indian", "biryani", "paneer", "butter chicken", "chole"],
-  "south-indian": ["south indian", "dosa", "idli", "sambar"],
+  "north-indian": ["north indian", "indian", "biryani", "paneer", "butter chicken", "chole", "mutton", "rogan josh", "palak", "dal makhani", "dal"],
+  "south-indian": ["south indian", "dosa", "idli", "sambar", "uttapam", "pepper fry", "mutton"],
   chinese: ["chinese", "noodles", "fried rice", "manchurian", "kung pao", "wok"],
-  italian: ["italian", "pizza", "pasta", "lasagna"],
+  italian: ["italian", "pizza", "pasta", "lasagna", "lamb"],
   mexican: ["mexican", "taco", "burrito", "quesadilla"],
-  american: ["american", "burger", "wings", "fried chicken", "ice cream"],
+  american: ["american", "burger", "veg burger", "wings", "fried chicken", "ice cream", "lamb chops", "lamb"],
 };
 
 function parseBudget(craving: string) {
@@ -43,6 +43,7 @@ function getHardFilteredDishes(request: FoodAssistantRequest, menu: Dish[] = dis
   const exclusions = [
     /\b(no beef|without beef|not beef)\b/.test(craving) ? "beef" : "",
     /\b(no mutton|without mutton|not mutton)\b/.test(craving) ? "mutton" : "",
+    /\b(no lamb|without lamb|not lamb)\b/.test(craving) ? "lamb" : "",
     excludesChicken ? "chicken" : "",
   ].filter(Boolean);
 
@@ -53,14 +54,15 @@ function getHardFilteredDishes(request: FoodAssistantRequest, menu: Dish[] = dis
     if (request.preferences?.cuisines?.length && !request.preferences.cuisines.some((cuisine) => dish.cuisines.includes(cuisine))) return false;
     if (asksVegetarian && dish.foodType !== "Vegetarian") return false;
     if (excludesMeat && dish.foodType === "Non-Vegetarian") return false;
-    if (exclusions.some((term) => `${dish.name} ${dish.description}`.toLowerCase().includes(term))) return false;
+    const searchable = `${dish.name} ${dish.description} ${(dish.ingredients ?? []).join(" ")}`.toLowerCase();
+    if (exclusions.some((term) => searchable.includes(term))) return false;
     return true;
   });
 }
 
 function scoreDish(dish: Dish, craving: string, cuisines: string[]) {
   const query = craving.toLowerCase();
-  const searchable = `${dish.name} ${dish.description} ${dish.restaurant} ${dish.cuisines.join(" ")} ${dish.foodType} ${dish.spiceLevel}`.toLowerCase();
+  const searchable = `${dish.name} ${dish.description} ${dish.restaurant} ${dish.cuisines.join(" ")} ${dish.foodType} ${dish.spiceLevel} ${(dish.ingredients ?? []).join(" ")}`.toLowerCase();
   let score = dish.match / 10 + dish.rating;
 
   for (const word of query.match(/[a-z]+/g) ?? []) {
@@ -73,7 +75,7 @@ function scoreDish(dish: Dish, craving: string, cuisines: string[]) {
   }
   if (/\b(spicy|hot|fiery)\b/.test(query)) score += dish.spiceLevel === "Spicy" ? 5 : dish.spiceLevel === "Mild" ? -3 : 0;
   if (/\b(mild|not spicy|less spicy)\b/.test(query)) score += dish.spiceLevel === "Mild" ? 5 : dish.spiceLevel === "Spicy" ? -3 : 0;
-  if (/\b(light|lighter|healthy|fresh)\b/.test(query) && /salad|vegetable|wrap|bowl|dosa/i.test(`${dish.name} ${dish.description}`)) score += 4;
+  if (/\b(light|lighter|healthy|fresh)\b/.test(query) && /salad|vegetable|wrap|bowl|dosa|uttapam/i.test(`${dish.name} ${dish.description}`)) score += 4;
   if (/\b(sweet|dessert|ice cream|chocolate)\b/.test(query) && /ice cream|sweet|dessert/i.test(`${dish.name} ${dish.description}`)) score += 6;
 
   return score;

@@ -10,14 +10,22 @@ async function initializeCatalog() {
   initializePromise ??= (async () => {
     await collection.createIndex({ id: 1 }, { unique: true });
     const now = new Date();
+    const activeIds = initialMenu.map((dish) => dish.id);
     if (initialMenu.length) {
       await collection.bulkWrite(initialMenu.map((dish) => ({
         updateOne: {
           filter: { id: dish.id },
-          update: { $setOnInsert: { ...dish, ingredients: getDishIngredients(dish.id), isActive: true, createdAt: now, updatedAt: now } },
+          update: {
+            $setOnInsert: { ...dish, ingredients: getDishIngredients(dish.id), createdAt: now },
+            $set: { isActive: true, updatedAt: now },
+          },
           upsert: true,
         },
       })), { ordered: false });
+      await collection.updateMany(
+        { id: { $nin: activeIds } },
+        { $set: { isActive: false, updatedAt: now } },
+      );
     }
   })().catch((error) => {
     initializePromise = undefined;

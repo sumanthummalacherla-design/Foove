@@ -16,8 +16,6 @@ const ingredientsByDishId: Record<number, string[]> = {
   13: ["rice", "beans", "corn", "tomato", "lettuce", "lime"],
   14: ["wheat", "tomato", "cheese", "basil"],
   15: ["wheat", "cream", "cheese", "mushrooms", "herbs"],
-  16: ["wheat", "beef", "tomato", "cheese", "onion"],
-  17: ["beef", "wheat", "cheese", "lettuce", "tomato"],
   18: ["chicken", "barbecue sauce", "chili"],
   19: ["rice", "egg", "soy", "carrot", "spring onion"],
   20: ["paneer", "tomato", "cream", "butter", "spices"],
@@ -25,6 +23,14 @@ const ingredientsByDishId: Record<number, string[]> = {
   22: ["mutton", "rice", "onion", "yogurt", "spices"],
   23: ["cabbage", "carrot", "wheat", "soy", "garlic"],
   24: ["chicken", "wheat", "garlic", "lettuce", "tomato"],
+  25: ["mutton", "yogurt", "onion", "tomato", "garlic", "spices"],
+  26: ["lamb", "garlic", "butter", "herbs", "pepper"],
+  27: ["lamb", "wheat", "tomato", "cheese", "basil", "onion"],
+  28: ["mutton", "pepper", "curry leaves", "onion", "chili", "spices"],
+  29: ["paneer", "spinach", "cream", "garlic", "onion", "spices"],
+  30: ["lentils", "butter", "cream", "tomato", "garlic", "spices"],
+  31: ["rice", "lentils", "tomato", "onion", "peppers", "cilantro"],
+  32: ["wheat", "potato", "peas", "cheese", "lettuce", "tomato"],
 };
 
 function getIngredientCounts(ids: number[]) {
